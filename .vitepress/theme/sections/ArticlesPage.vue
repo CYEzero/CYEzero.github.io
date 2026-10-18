@@ -2,17 +2,42 @@
 import { data as articles, type ArticleSummary } from '../data/articles.data'
 import { ref, computed } from 'vue'
 
-// 当前页，每页显示的文章数量，总页数
+// 当前页，每页显示的文章数量
+const rightTag = ref<string | null>(null)
 const currentPage = ref(1)
 const pageSize = 5
-const totalPages = computed(() => Math.ceil(articles.length / pageSize))
+
+// 提取所有标签
+const allTags = computed((): string[] => {
+  return [...new Set(articles.map((article) => article.tag))]
+})
+
+// 筛选后的文章数组
+const filteredArticles = computed((): ArticleSummary[] => {
+  const tag = rightTag.value
+
+  if (tag === null) {
+    return articles
+  }
+
+  return articles.filter((article) => article.tag === tag)
+})
+
+// 总页数
+const totalPages = computed(() => Math.ceil(filteredArticles.value.length / pageSize))
+
+// 选择标签
+function selectTag(tag: string | null) {
+  rightTag.value = tag
+  currentPage.value = 1
+}
 
 // 计算当前页面应显示的文章
 const visibleArticles = computed((): ArticleSummary[] => {
   const start = (currentPage.value - 1) * pageSize
   const end = start + pageSize
 
-  return articles.slice(start, end)
+  return filteredArticles.value.slice(start, end)
 })
 
 // 上一页
@@ -30,7 +55,23 @@ function nextPage() {
   <div class="site-container">
     <h2 class="mb-5 text-3xl font-bold">文章</h2>
     <div class="text-center">
-      <ul v-if="articles.length > 0" class="m-0 list-none p-0">
+      <ul v-if="filteredArticles.length > 0" class="m-0 list-none p-0">
+        <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="文章标签">
+          <button class="px-3 py-1 rounded-xl border-0 shadow-md text-sm transition duration-200 hover:shadow-lg hover:ring-1 hover:ring-green-700" type="button" :aria-pressed="rightTag === null" @click="selectTag(null)">
+            全部
+          </button>
+
+          <button
+            v-for="tag in allTags"
+            :key="tag"
+            class="px-3 py-1 rounded-xl border-0 shadow-md text-sm transition duration-200 hover:shadow-lg hover:ring-1 hover:ring-green-700"
+            type="button"
+            :aria-pressed="rightTag === tag"
+            @click="selectTag(tag)"
+          >
+            {{ tag }}
+          </button>
+        </div>
         <li v-for="article in visibleArticles" :key="article.url">
           <a
             :href="article.url"
@@ -43,6 +84,8 @@ function nextPage() {
             <div class="min-w-0">
               <h3 class="m-0 text-xl font-semibold">{{ article.title }}</h3>
               <p class="mb-0 mt-2 leading-relaxed text-[var(--color-muted)]">
+                {{ article.tag }}
+                ——
                 {{ article.description }}
               </p>
             </div>
