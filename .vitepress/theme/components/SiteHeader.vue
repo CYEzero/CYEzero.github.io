@@ -44,6 +44,15 @@ const { site, frontmatter } = useData()
         <a v-else href="/" class="no-underline hover:underline underline-offset-4"> ← 返回首页 </a>
 
         <a
+          href="https://cyezero.github.io/StudyPage/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="no-underline hover:underline underline-offset-4"
+        >
+          学习 ↗
+        </a>
+
+        <a
           href="https://github.com/CYEzero"
           target="_blank"
           rel="noopener noreferrer"
